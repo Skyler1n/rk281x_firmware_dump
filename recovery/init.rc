@@ -1,0 +1,53 @@
+on early-init
+    start ueventd
+
+on init
+    export PATH /system/bin:/sbin
+    export LD_LIBRARY_PATH /lib
+    export ANDROID_ROOT /system
+    export ANDROID_DATA /data
+    export EXTERNAL_STORAGE /sdcard
+
+    loglevel 7
+    symlink /system/etc /etc
+
+#    mkdir /sdcard
+#    mkdir /system
+#    mkdir /data
+#    mkdir /cache
+#    mount /tmp /tmp tmpfs
+    mount tmpfs tmpfs /tmp size=32m,mode=0777
+
+on boot
+# user partition's volume label
+    setprop UserVolumeLabel "N3NET"
+
+    setprop KEY_CODE_UP "114"
+    setprop KEY_CODE_DOWN "115"
+    setprop KEY_CODE_ENTER "59"
+    setprop SUPPORT_CYCLE "1"
+
+    setprop DEFAULT_PACKAGE		"update.img"
+    setprop DEFAULT_FACTORY_RESET	"0xFFFFFFFB"
+
+    ifup lo
+    hostname localhost
+    domainname localdomain
+
+    class_start default
+
+service ueventd /sbin/ueventd
+    critical
+
+service console /system/bin/busybox sh
+    console
+
+service recovery /sbin/recovery
+
+service adbd /sbin/adbd recovery
+
+#on property:persist.service.adb.enable=1
+#    start adbd
+
+#on property:persist.service.adb.enable=0
+#    stop adbd
